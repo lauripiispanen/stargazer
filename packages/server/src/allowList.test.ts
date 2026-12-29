@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { AuxCmd, AuxDevice, encodePosition } from '@stargazer/shared/aux.ts';
+import { AuxCmd, AuxDevice, encodePosition } from '@stargazer/shared/auxProtocol.ts';
 import { type AllowContext, AuxForbiddenError, checkAllowed } from './allowList.ts';
 
 const ctx = (over: Partial<AllowContext> = {}): AllowContext => ({

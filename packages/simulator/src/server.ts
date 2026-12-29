@@ -2,7 +2,7 @@
 import http from 'node:http';
 import net from 'node:net';
 import type { AddressInfo } from 'node:net';
-import { AuxFrameParser, describePacket, encodePacket, toHex } from '@stargazer/shared/aux.ts';
+import { AuxFrameParser, describePacket, encodePacket, toHex } from '@stargazer/shared/auxProtocol.ts';
 import { Simulator, type SimConfig } from './sim.ts';
 
 export interface RunningSimulator {

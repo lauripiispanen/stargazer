@@ -3,7 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DEFAULT_TELESCOPE_HOST, DEFAULT_TELESCOPE_PORT, SERVER_PORT } from '@stargazer/shared/api.ts';
-import { AuxDevice, DEFAULT_RATE_SCALE } from '@stargazer/shared/aux.ts';
+import { AuxDevice, DEFAULT_RATE_SCALE } from '@stargazer/shared/auxProtocol.ts';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 

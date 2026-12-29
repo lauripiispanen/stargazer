@@ -1,7 +1,7 @@
 // Rotating TX/RX packet log (SAFETY.md §7 req. 30): one line per frame, ISO timestamp + direction + hex.
 import fs from 'node:fs';
 import path from 'node:path';
-import { describePacket, type ParsedFrame, toHex } from '@stargazer/shared/aux.ts';
+import { describePacket, type ParsedFrame, toHex } from '@stargazer/shared/auxProtocol.ts';
 
 export class PacketLog {
   private size = 0;

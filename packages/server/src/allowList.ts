@@ -1,7 +1,7 @@
 // Outgoing AUX command allow-list (SAFETY.md §4.3). Keyed on (DST, CMD, payload length) with value checks.
 // Everything not listed is refused: firmware programming (0x81–0x84), persistent register writes
 // (backlash, max rate, approach, autoguide), autonomous index/level seeks, and any write to non-MC devices.
-import { AuxCmd, AuxDevice, commandName, decodePosition, deviceName, readBe24 } from '@stargazer/shared/aux.ts';
+import { AuxCmd, AuxDevice, commandName, decodePosition, deviceName, readBe24 } from '@stargazer/shared/auxProtocol.ts';
 
 export class AuxForbiddenError extends Error {
   constructor(reason: string) {

@@ -1,7 +1,7 @@
 import net from 'node:net';
 import type { AddressInfo } from 'node:net';
 import { afterEach, describe, expect, it } from 'vitest';
-import { AuxCmd, AuxDevice, decodePosition, encodePacket, encodePosition, formatVersion } from '@stargazer/shared/aux.ts';
+import { AuxCmd, AuxDevice, decodePosition, encodePacket, encodePosition, formatVersion } from '@stargazer/shared/auxProtocol.ts';
 import { type RunningSimulator, startSimulator } from '../../simulator/src/server.ts';
 import { AuxClient, AuxDisconnectedError, AuxForbiddenError, AuxTimeoutError } from './auxClient.ts';
 

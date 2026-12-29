@@ -15,7 +15,7 @@ import {
   stepsToDegAlt,
   stepsToDegAz,
   toHex,
-} from './aux.ts';
+} from './auxProtocol.ts';
 
 const { APP, AZM, ALT } = AuxDevice;
 const enc = (src: number, dst: number, cmd: number, data: number[] = []) => toHex(encodePacket({ src, dst, cmd, data }));

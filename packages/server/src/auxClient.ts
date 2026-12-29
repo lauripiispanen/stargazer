@@ -1,7 +1,7 @@
 // TCP AUX client: framing, echo filtering, request/response matching, serialized queue, timeouts, retries.
 import { EventEmitter } from 'node:events';
 import net from 'node:net';
-import { AuxCmd, AuxDevice, AuxFrameParser, commandName, decodePosition, deviceName, encodePacket, type ParsedFrame } from '@stargazer/shared/aux.ts';
+import { AuxCmd, AuxDevice, AuxFrameParser, commandName, decodePosition, deviceName, encodePacket, type ParsedFrame } from '@stargazer/shared/auxProtocol.ts';
 import { type AllowContext, checkAllowed } from './allowList.ts';
 
 export { AuxForbiddenError } from './allowList.ts';

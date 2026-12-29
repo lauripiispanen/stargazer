@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { AuxCmd, AuxDevice, encodeGuideRate, encodePosition } from '@stargazer/shared/aux.ts';
+import { AuxCmd, AuxDevice, encodeGuideRate, encodePosition } from '@stargazer/shared/auxProtocol.ts';
 import { Simulator } from './sim.ts';
 
 const req = (dst: number, cmd: number, data: number[] = []) => ({ src: AuxDevice.APP, dst, cmd, data: Uint8Array.from(data) });

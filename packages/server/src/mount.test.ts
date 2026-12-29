@@ -5,7 +5,7 @@ import type { Axis } from '@stargazer/shared/api.ts';
 import { afterEach, describe, expect, it } from 'vitest';
 import { type RunningSimulator, startSimulator } from '../../simulator/src/server.ts';
 import type { SimConfig } from '../../simulator/src/sim.ts';
-import { AuxCmd, AuxDevice } from '@stargazer/shared/aux.ts';
+import { AuxCmd, AuxDevice } from '@stargazer/shared/auxProtocol.ts';
 import { type AstroApi, wrap180 } from './astroApi.ts';
 import type { AuxLink } from './auxClient.ts';
 import { loadConfig, type ServerConfig } from './config.ts';

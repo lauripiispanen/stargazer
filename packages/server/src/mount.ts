@@ -7,7 +7,7 @@ import { EventEmitter } from 'node:events';
 import { type Axis, type GeoLocation, type HomeSource, type MountHealth, type MountLimits, type MountState, type ObservingListEntry, type SlewState, STOP_FAILED_MESSAGE, type Target } from '@stargazer/shared/api.ts';
 import type { AltAz } from '@stargazer/shared/astro.ts';
 import { applyListMessage, type ListMessage, sanitizeList } from '@stargazer/shared/observingList.ts';
-import { AuxCmd, AuxDevice, decodePosition, deviceName, encodeGuideRate, encodePosition, formatVersion } from '@stargazer/shared/aux.ts';
+import { AuxCmd, AuxDevice, decodePosition, deviceName, encodeGuideRate, encodePosition, formatVersion } from '@stargazer/shared/auxProtocol.ts';
 import { BAT_GET_STATUS, BATTERY_DEVICE, DISCOVERY_DEVICES } from './allowList.ts';
 import { Alignment } from './alignment.ts';
 import { expectedFirstStarErrorDeg, MAX_SENSOR_ALT_DEG } from '@stargazer/shared/sensors.ts';

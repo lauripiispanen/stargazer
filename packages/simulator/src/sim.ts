@@ -11,7 +11,7 @@ import {
   DEFAULT_RATE_SCALE,
   encodePosition,
   readBe16,
-} from '@stargazer/shared/aux.ts';
+} from '@stargazer/shared/auxProtocol.ts';
 import { MotorAxis, type MotorParams } from './motor.ts';
 
 export interface SimConfig {
