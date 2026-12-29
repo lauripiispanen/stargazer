@@ -1,8 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { STOP_FAILED_MESSAGE } from '@stargazer/shared/api.ts';
-import { autoSlewBlocked, DEFAULT_LIMITS, gotoBlockReason, isStopFailure, mountLimits, wrapGauge } from './safety.ts';
+import { autoSlewBlocked, DEFAULT_LIMITS, gotoBlockReason, isStopFailure, mountLimits, slewRateCap, wrapGauge } from './safety.ts';
 
 describe('safety', () => {
+  it('reports the manual-rate cap only while it applies', () => {
+    const m = (quality: 'none' | 'rough', connection: 'connected' | 'disconnected' = 'connected') =>
+      ({ connection, alignment: { quality }, limits: DEFAULT_LIMITS }) as Parameters<typeof slewRateCap>[0];
+    expect(slewRateCap(m('none'), 9)).toBe(6);
+    expect(slewRateCap(m('none'), 6)).toBeNull();
+    expect(slewRateCap(m('rough'), 9)).toBeNull();
+    expect(slewRateCap(m('none', 'disconnected'), 9)).toBeNull();
+    expect(slewRateCap(null, 9)).toBeNull();
+  });
   it('blocks automatic slews with the Sun up and no star alignment', () => {
     expect(autoSlewBlocked(10, 'rough')).toBe(true);
     expect(autoSlewBlocked(-5, 'none')).toBe(true);

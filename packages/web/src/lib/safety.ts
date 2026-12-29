@@ -11,11 +11,19 @@ export const DEFAULT_LIMITS: MountLimits = {
   azHardDeg: 240,
   solarFilterMode: false,
   settleMs: 2500,
+  maxRateBeforeHome: 6,
 };
 export const HEARTBEAT_MS = 200;
 
 export function mountLimits(s: Pick<MountState, 'limits'> | null | undefined): MountLimits {
   return s?.limits ?? DEFAULT_LIMITS;
+}
+
+/** The rate cap the server applies to manual moves right now, if it is below the selected rate; else null. */
+export function slewRateCap(s: Pick<MountState, 'connection' | 'alignment' | 'limits'> | null | undefined, rate: number): number | null {
+  if (s?.connection !== 'connected' || s.alignment.quality !== 'none') return null;
+  const cap = mountLimits(s).maxRateBeforeHome;
+  return cap !== undefined && rate > cap ? cap : null;
 }
 
 export function mountHealth(s: Pick<MountState, 'health'> | null | undefined): MountHealth | null {

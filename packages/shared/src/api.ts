@@ -136,6 +136,8 @@ export interface MountLimits {
   solarFilterMode: boolean;
   /** The server waits this long after motion before capturing an alignment point (ms). */
   settleMs: number;
+  /** Manual moves are capped at this rate until Home or a star gives an altitude reference. Absent from older servers. */
+  maxRateBeforeHome?: number;
 }
 
 export interface MountHealth {

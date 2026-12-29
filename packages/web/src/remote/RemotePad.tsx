@@ -1,5 +1,6 @@
 // Touch slew pad for the phone: press and hold to move. Uses the shared slew controller, so the same dead-man
 // heartbeat applies (move re-sent every 200 ms; released on touchend/cancel, blur, page hide or link loss).
+import { slewRateCap } from '../lib/safety.ts';
 import { useEffect, useReducer, useRef } from 'react';
 import { useStore } from '../state/store.ts';
 import { heldDirs, padPress, padRelease, subscribeMotion } from '../state/slewController.ts';
@@ -48,6 +49,7 @@ export function RemotePad({ compact }: { compact?: boolean }) {
   const mount = useStore((s) => s.mount);
   const link = useStore((s) => s.link);
   const disabled = !(link === 'open' && mount?.connection === 'connected');
+  const cap = slewRateCap(mount, rate);
   return (
     <div className={`r-pad ${compact ? 'compact' : ''}`} onContextMenu={(e) => e.preventDefault()}>
       <div className="r-pad-grid">
@@ -55,7 +57,7 @@ export function RemotePad({ compact }: { compact?: boolean }) {
         <PadKey dir="up" disabled={disabled} />
         <span />
         <PadKey dir="left" disabled={disabled} />
-        <div className="r-pad-center mono" aria-label={`Rate ${rate}`}>{rate}<small>rate</small></div>
+        <div className="r-pad-center mono" aria-label={`Rate ${cap ?? rate}`}>{cap ?? rate}<small>rate</small></div>
         <PadKey dir="right" disabled={disabled} />
         <span />
         <PadKey dir="down" disabled={disabled} />
@@ -72,6 +74,7 @@ export function RemotePad({ compact }: { compact?: boolean }) {
         </div>
         <button className="r-rate-step" onClick={() => setRate(rate + 1)} disabled={rate >= 9} aria-label="Faster">+</button>
       </div>
+      {cap !== null && <div className="dim small r-pad-note">Limited to rate {cap} until you set Home (Align).</div>}
       {disabled && <div className="dim small r-pad-note">Connect the telescope to slew.</div>}
     </div>
   );

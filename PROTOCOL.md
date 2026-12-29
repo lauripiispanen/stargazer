@@ -290,7 +290,9 @@ Rate meanings belong to the firmware; Celestron doesn't document them for the As
 | 8 | 2°/s | 1.75°/s | 2°/s |
 | 9 | 3–4°/s | 2.75°/s | 4°/s |
 
-[?] for the Astro Fi. Make the table configurable in the simulator and measure on hardware. A press-and-hold GUI should send rate N on press and rate 0 on release. Send the stop more than once if the network is flaky.
+**Measured on an Astro Fi 130** (MC 7.13.6110, 2026-12-29, both axes where noted): rate 5 = 0.067°/s (16×, both), rate 6 = 0.267°/s (64×, both), rate 7 = 1.0°/s (ALT), rate 9 = 3.5°/s (both). Rates 5 and 6 match the nexstarsite SLT column, so our defaults use that column for the unmeasured rates 1–4; rate 8 is still a nominal 2°/s.
+
+Make the table configurable in the simulator and measure on hardware. A press-and-hold GUI should send rate N on press and rate 0 on release. Send the stop more than once if the network is flaky.
 
 ### 6.3 GoTo
 
@@ -446,6 +448,19 @@ Base it conceptually on jochym's `nse_simulator.py`/`nse_telescope.py` (INDI rep
 ---
 
 ## 10. Open questions (verify with real hardware)
+
+### Answered on hardware (Astro Fi 130, 2026-12-29, one session)
+
+- **No echo** (question 1): none of ~6900 requests came back. Only responses arrive.
+- **Versions** (5): AZM and ALT MC `07 0d 17 de` = 7.13.6110, model `0x1989`, WiFi `0xB5` = `00 00 01 00`. Device `0xBF` also answers GET_VER (`01 01 40 22`); its function on this mount is unknown. No battery device.
+- **Guide-rate scale** (6): ×1024 confirmed. 74 s of ALT tracking moved the encoder 0.122°, as commanded. Shorter runs on both axes agreed within about 3%, except one 28 s AZM run that moved 0.080° instead of 0.124° (unexplained; check with a longer run).
+- **Speeds** (7): see §6.2. GOTO_FAST cruises at 3.5°/s, GOTO_SLOW at 0.5°/s.
+- **Direction** (8): MOVE_POS is clockwise from above on AZM and up on ALT, so both direction settings stay +1.
+- **Encoders** (9): exactly 0,0 on the first connect, and kept across TCP reconnects.
+- **Abort** (10, partly): `MOVE_POS 0` + guide rate 0 stops a GOTO_FAST at full speed in about 1.7 s and 3° of travel.
+- **Latency:** median 26 ms, p95 34 ms, but WiFi stalls delay some replies by up to about 1 s. Never treat a reply's arrival time as the time the position was read.
+
+### Still open (numbers above refer to this list)
 
 1. **[?]** Does the Astro Fi bridge (AMW006/AMW007) **echo** our packets like the Evolution? (The client must work either way.)
 2. **[?]** Any ASCII banner (`*HELLO*`) on TCP connect? Does it react to `$$$`? (Never send `$$$`.)

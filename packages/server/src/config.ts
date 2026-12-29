@@ -25,7 +25,7 @@ export interface ServerConfig {
   reconnectDelayMs: number;
   enableCordwrap: boolean;
 
-  // Mount geometry / rates (unverified on Astro Fi)
+  // Mount geometry / rates (measured on an Astro Fi 130 where PROTOCOL.md §6.2 and §10 say so)
   /** Guide-rate value = arcsec/s × trackingScale. */
   trackingScale: number;
   /** +1: AZM encoder increases N→E (clockwise from above). -1 if the hardware is mirrored. */
@@ -66,8 +66,10 @@ export interface ServerConfig {
   sunAltBlockDeg: number;
   /** Allows `force` to override the Sun-proximity refusal (explicit solar-filter setup). */
   solarFilterMode: boolean;
-  /** Firmware older than this gets a warning (7.13 runaway bug, 7.15.8160 fixes). */
+  /** Firmware older than this gets a warning (7.15.8160 smooths rates 2–6 and reduces the GoTo drop error). */
   minMcVersion: string;
+  /** Firmware older than this can slew forever if a tracking command arrives mid-GoTo; fixed in 7.13.6110. */
+  runawayFixMcVersion: string;
 
   // Motion protection (SAFETY.md §2)
   stallSpeedFraction: number;
@@ -125,8 +127,9 @@ export const DEFAULT_CONFIG: ServerConfig = {
   trackingScale: DEFAULT_RATE_SCALE,
   azDirection: 1,
   altDirection: 1,
-  slewRatesDegPerSec: [0, 0.008, 0.017, 0.033, 0.067, 0.133, 0.5, 1, 2, 3],
-  gotoMaxRateDegPerSec: 3,
+  // Rates 5, 6, 7, 9 and the GoTo speed are measured on an Astro Fi 130 (PROTOCOL.md §6.2); 1–4 and 8 are estimates.
+  slewRatesDegPerSec: [0, 0.002, 0.004, 0.017, 0.033, 0.067, 0.267, 1, 2, 3.5],
+  gotoMaxRateDegPerSec: 3.5,
   gotoSlowRateDegPerSec: 0.5,
   gotoApproachOffsetDeg: 2,
   azApproach: 1,
@@ -144,6 +147,7 @@ export const DEFAULT_CONFIG: ServerConfig = {
   sunAltBlockDeg: -6,
   solarFilterMode: false,
   minMcVersion: '7.15.8160',
+  runawayFixMcVersion: '7.13.6110',
   stallSpeedFraction: 0.25,
   stallWindowMs: 1500,
   runawayFactor: 1.5,

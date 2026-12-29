@@ -22,7 +22,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.resolve(process.env.E2E_OUT || path.join(ROOT, 'e2e-output'));
 const SERVER = 'http://127.0.0.1:8080';
 const SIM = 'http://127.0.0.1:2001';
-const SIM_RATES = [0, 0.008, 0.017, 0.033, 0.067, 0.133, 0.5, 1, 2, 3]; // deg/s per slew rate (simulator default)
+const SIM_RATES = [0, 0.002, 0.004, 0.017, 0.033, 0.067, 0.267, 1, 2, 3.5]; // deg/s per slew rate (simulator default)
 
 type SimStatus = { az: { velocity: number; slewing: boolean }; alt: { velocity: number; slewing: boolean } };
 type Truth = { encoder: { az: number; alt: number }; sky: { ra: number; dec: number; az: number; alt: number }; hidden: Record<string, number> };

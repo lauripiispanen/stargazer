@@ -5,7 +5,9 @@ import type { Axis } from '@stargazer/shared/api.ts';
 import { afterEach, describe, expect, it } from 'vitest';
 import { type RunningSimulator, startSimulator } from '../../simulator/src/server.ts';
 import type { SimConfig } from '../../simulator/src/sim.ts';
+import { AuxCmd, AuxDevice } from '@stargazer/shared/aux.ts';
 import { type AstroApi, wrap180 } from './astroApi.ts';
+import type { AuxLink } from './auxClient.ts';
 import { loadConfig, type ServerConfig } from './config.ts';
 import { type LogEntry, Mount, STOP_FAILED } from './mount.ts';
 import { StateStore } from './persist.ts';
@@ -92,7 +94,12 @@ describe('Mount basics', () => {
     const { mount } = await setup({ sim: { battery: true, batteryVolts: 11.2, firmware: [7, 13, 0x17, 0xde] } });
     await waitFor(() => !!mount.getState().health?.battery, 2000);
     expect(mount.getState().health!.battery).toEqual({ volts: 11.2, level: 'MEDIUM', charging: false });
-    expect(mount.getState().health!.warnings.join()).toMatch(/older than 7\.15\.8160/);
+    expect(mount.getState().health!.warnings.join()).toMatch(/older than 7\.15\.8160\. It works/);
+  });
+
+  it('warns about the slew-forever bug only on firmware from before the fix', async () => {
+    const { mount } = await setup({ sim: { firmware: [7, 12, 0x10, 0x00] } });
+    expect(mount.getState().health!.warnings.join()).toMatch(/slew forever/);
   });
 
   it('manual move and release', async () => {
@@ -103,7 +110,8 @@ describe('Mount basics', () => {
     await moving;
     expect(mount.getState().slew).toBe('idle');
     await waitFor(() => !sim!.sim.az.slewing, 2000);
-    expect(simEnc().az).toBeGreaterThan(0.2);
+    expect(simEnc().az).toBeGreaterThan(0.1); // 0.6 s at the capped rate 6 (0.267°/s)
+    expect(simEnc().az).toBeLessThan(0.3); // rate 8 would reach ~1°
     await hold(mount, 'alt', -1, 7, 300);
     await waitFor(() => !sim!.sim.alt.slewing, 2000);
     expect(simEnc().alt).toBeLessThan(-0.05);
@@ -120,7 +128,7 @@ describe('Mount basics', () => {
 
   it('caps manual rate and limits alt motion while the altitude reference is unknown', async () => {
     const { mount } = await setup({ cfg: { unknownAltEnvelopeDeg: 1 } });
-    await hold(mount, 'alt', 1, 9, 2500);
+    await hold(mount, 'alt', 1, 9, 5000); // ~3.7 s to the limit at rate 6
     await waitFor(() => !sim!.sim.alt.slewing, 2000);
     expect(simEnc().alt).toBeLessThan(1.05); // stopped predictively at the ±1° test envelope
     expect(simEnc().alt).toBeGreaterThan(0.5);
@@ -276,6 +284,37 @@ describe('Motion protection', () => {
     await waitFor(() => (mount.getState().health?.warnings[0] ?? '').includes('Runaway'), 3000);
     await waitFor(() => !sim!.sim.az.slewing, 3000);
   }, 10_000);
+
+  it('does not mistake a delayed position reply (WiFi stall) for a runaway', async () => {
+    const { mount } = await setup();
+    await mount.setLocation(TEST_LOCATION);
+    await mount.alignHome();
+    const alerts: string[] = [];
+    mount.on('alert', (m: string) => alerts.push(m));
+    // Hold back one ALT position reply for 900 ms mid-slew, as seen on the real Astro Fi.
+    const link = (mount as unknown as { link: AuxLink }).link;
+    const request = link.request.bind(link);
+    let stallNext = false;
+    let stalled = false;
+    link.request = async (dst, cmd, data, opts) => {
+      const r = await request(dst, cmd, data, opts);
+      if (stallNext && dst === AuxDevice.ALT && cmd === AuxCmd.GET_POSITION) {
+        stallNext = false;
+        stalled = true;
+        await sleep(900);
+      }
+      return r;
+    };
+    const done = mount.goto({ kind: 'altaz', az: 40, alt: 40, name: 'test' }).catch((e: Error) => e);
+    await sleep(3000);
+    stallNext = true;
+    await sleep(3000);
+    expect(stalled).toBe(true);
+    expect(alerts).toEqual([]);
+    expect(mount.getState().slew).toBe('goto-fast');
+    await mount.stop();
+    await done;
+  }, 15_000);
 
   it('escalates a stop that does not take and tells the user to cut power', async () => {
     const { mount } = await setup();

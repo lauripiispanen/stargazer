@@ -7,7 +7,7 @@ import { DEFAULT_TELESCOPE_HOST, DEFAULT_TELESCOPE_PORT } from '@stargazer/share
 import { altAzToRaDec, raDecToAltAz, separationAltAz, sunAltitude, targetAltAz } from '../lib/astroAdapter.ts';
 import { DEFAULT_LIMITS, sunIsUp } from '../lib/safety.ts';
 
-const RATE_DEG_S = [0, 0.004, 0.008, 0.017, 0.033, 0.067, 0.13, 0.5, 1.0, 3.0];
+const RATE_DEG_S = [0, 0.002, 0.004, 0.017, 0.033, 0.067, 0.267, 1, 2, 3.5];
 const GOTO_FAST = 3.0, GOTO_SLOW = 0.25;
 const wrap360 = (x: number) => ((x % 360) + 360) % 360;
 const dAz = (a: number, b: number) => ((a - b + 540) % 360) - 180;

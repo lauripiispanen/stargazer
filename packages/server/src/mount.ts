@@ -51,7 +51,7 @@ export interface MountDeps {
 export type GotoResult = { status: 'done'; route?: string } | { status: 'cancelled' } | { status: 'confirm'; message: string };
 
 type Enc = { az: number; alt: number };
-type Sample = { t: number; az: number /* unwrapped */; alt: number };
+type Sample = { sentAt: number /* when the read was requested */; t: number; az: number /* unwrapped */; alt: number };
 
 interface AxisCtl {
   moving: boolean;
@@ -234,6 +234,7 @@ export class Mount extends EventEmitter {
       azHardDeg: c.azWrapHardDeg,
       solarFilterMode: c.solarFilterMode,
       settleMs: c.settleMs,
+      maxRateBeforeHome: c.unknownMaxRate,
     };
   }
 
@@ -437,7 +438,11 @@ export class Mount extends EventEmitter {
     const old = [this.firmware.az!, this.firmware.alt!].filter((v) => versionLess(v, this.config.minMcVersion));
     this.setWarning(
       'firmware',
-      old.length ? `Motor controller firmware ${old[0]} is older than ${this.config.minMcVersion}; update with Celestron CFM (older Astro Fi firmware can slew forever).` : null,
+      old.length ? `Motor controller firmware ${old[0]} is older than ${this.config.minMcVersion}. ${
+            versionLess(old[0]!, this.config.runawayFixMcVersion)
+              ? 'It has a known bug that can make the mount slew forever: update it with Celestron CFM before using GoTo.'
+              : 'It works, but updating with Celestron CFM makes slewing at rates 2–6 smoother.'
+          }` : null,
     );
     if (old.length) this.log('warn', this.warnings.get('firmware')!);
     try {
@@ -631,6 +636,7 @@ export class Mount extends EventEmitter {
   }
 
   private async readPositions(): Promise<void> {
+    const sentAt = this.clock.now();
     const rawAz = decodePosition(await this.req(this.config.azDevice, AuxCmd.GET_POSITION), false);
     const rawAlt = decodePosition(await this.req(this.config.altDevice, AuxCmd.GET_POSITION), true);
     const prev = this.lastPos;
@@ -638,13 +644,21 @@ export class Mount extends EventEmitter {
     this.lastPos = { az: this.toRaw('az', rawAz), alt: this.toRaw('alt', rawAlt), time: t };
     if (prev && this.unwrappedAz !== null) this.unwrappedAz += wrap180(this.lastPos.az - prev.az);
     if (this.unwrappedAz !== null) {
-      this.history.push({ t, az: this.unwrappedAz, alt: this.lastPos.alt });
+      this.history.push({ sentAt, t, az: this.unwrappedAz, alt: this.lastPos.alt });
       while (this.history.length && this.history[0]!.t < t - 5000) this.history.shift();
     }
   }
 
   /** Observed axis speed (deg/s, signed) over roughly the last `windowMs`; null if not enough data. */
   private speed(axis: Axis, windowMs: number): number | null {
+    return this.measureSpeed(axis, windowMs)?.speed ?? null;
+  }
+
+  /**
+   * `speed`, plus `minAbs`: the lowest |speed| the samples can prove. A reply delayed by a WiFi stall carries an
+   * old position with a late timestamp, so the true interval may reach back to when that read was requested.
+   */
+  private measureSpeed(axis: Axis, windowMs: number): { speed: number; minAbs: number } | null {
     const h = this.history;
     if (h.length < 2) return null;
     const last = h[h.length - 1]!;
@@ -654,7 +668,8 @@ export class Mount extends EventEmitter {
       if (last.t - ref.t >= windowMs) break;
     }
     if (!ref || last.t - ref.t < Math.min(windowMs, 150)) return null;
-    return (last[axis] - ref[axis]) / ((last.t - ref.t) / 1000);
+    const moved = last[axis] - ref[axis];
+    return { speed: moved / ((last.t - ref.t) / 1000), minAbs: Math.abs(moved) / ((last.t - ref.sentAt) / 1000) };
   }
 
   /** Send a guide rate (logical deg/s). Deduplicated (< 0.5″/s change) unless `force`. */
@@ -808,8 +823,9 @@ export class Mount extends EventEmitter {
 
     for (const axis of AXES) {
       const ax = this.axes[axis];
-      const v = this.speed(axis, 600);
-      if (v === null) continue;
+      const measured = this.measureSpeed(axis, 600);
+      if (!measured) continue;
+      const v = measured.speed;
       const since = now - ax.lastChange;
       let kind: 'manual' | 'goto' | 'idle' = 'idle';
       let exp = Math.abs(ax.rateDegPerSec);
@@ -829,8 +845,8 @@ export class Mount extends EventEmitter {
       // Runaway: faster than commanded, or still moving well after a stop.
       if (since > 2000) {
         const limit = kind === 'idle' ? (this.tracking ? Math.max(0.3, 1.5 * exp) : 0.05 + exp) : vmax * cfg.runawayFactor + 0.05;
-        if (Math.abs(v) > limit) {
-          void this.emergency(`Runaway on ${axis}: moving at ${Math.abs(v).toFixed(2)}°/s (expected ≤ ${limit.toFixed(2)}°/s)`);
+        if (measured.minAbs > limit) {
+          void this.emergency(`Runaway on ${axis}: moving at ${measured.minAbs.toFixed(2)}°/s (expected ≤ ${limit.toFixed(2)}°/s)`);
           return;
         }
       }

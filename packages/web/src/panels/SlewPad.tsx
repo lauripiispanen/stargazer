@@ -2,6 +2,7 @@ import { useEffect, useReducer, useRef } from 'react';
 import { useStore } from '../state/store.ts';
 import { padPress, padRelease, subscribeMotion, heldDirs } from '../state/slewController.ts';
 import type { Dir } from '../lib/slewInput.ts';
+import { slewRateCap } from '../lib/safety.ts';
 import { Icon } from './ui.tsx';
 
 function PadButton({ dir, disabled }: { dir: Dir; disabled: boolean }) {
@@ -37,6 +38,7 @@ export function SlewPad() {
   const mount = useStore((s) => s.mount);
   const link = useStore((s) => s.link);
   const open = useStore((s) => s.padOpen);
+  const cap = slewRateCap(mount, rate);
   const disabled = !(link === 'open' && mount?.connection === 'connected');
   if (!open) {
     return <button className="pad-collapsed glass" onClick={() => useStore.setState({ padOpen: true })} title="Show slew pad"><Icon name="gamepad" /> Slew pad</button>;
@@ -53,7 +55,7 @@ export function SlewPad() {
         <PadButton dir="up" disabled={disabled} />
         <span />
         <PadButton dir="left" disabled={disabled} />
-        <div className="pad-center mono" title="Current rate">{rate}</div>
+        <div className="pad-center mono" title={cap === null ? 'Current rate' : `Rate ${rate} selected, limited to ${cap} until Home is set`}>{cap ?? rate}</div>
         <PadButton dir="right" disabled={disabled} />
         <span />
         <PadButton dir="down" disabled={disabled} />
@@ -64,6 +66,7 @@ export function SlewPad() {
           <button key={r} role="radio" aria-checked={r === rate} className={`rate ${r === rate ? 'on' : ''} ${r >= 7 ? 'fast' : ''}`} onClick={() => setRate(r)} title={`Rate ${r} (key ${r})`}>{r}</button>
         ))}
       </div>
+      {cap !== null && <div className="note warn small">Limited to rate {cap} until you set Home (Align).</div>}
       <div className="dim small pad-hint">Keys: arrows/WASD · 1–9 rate · Space/Esc stop · gamepad stick</div>
     </div>
   );

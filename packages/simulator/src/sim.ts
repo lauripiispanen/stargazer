@@ -52,7 +52,8 @@ export interface SimConfig {
 /** SimulatorTruth, but `sky` is null while the shared astro/pointing functions are unavailable. */
 export type TruthResponse = Omit<SimulatorTruth, 'sky'> & { sky: SimulatorTruth['sky'] | null; skyError?: string };
 
-export const DEFAULT_SLEW_RATES = [0, 0.008, 0.017, 0.033, 0.067, 0.133, 0.5, 1, 2, 3];
+/** deg/s for MOVE rates 0..9, as on the Astro Fi 130 (PROTOCOL.md §6.2). */
+export const DEFAULT_SLEW_RATES = [0, 0.002, 0.004, 0.017, 0.033, 0.067, 0.267, 1, 2, 3.5];
 
 export const DEFAULT_SIM_CONFIG: SimConfig = {
   host: '127.0.0.1',
@@ -63,7 +64,7 @@ export const DEFAULT_SIM_CONFIG: SimConfig = {
   latencyMs: 15,
   jitterMs: 5,
   slewRates: DEFAULT_SLEW_RATES,
-  maxRateDeg: 3,
+  maxRateDeg: 3.5,
   slowRateDeg: 0.5,
   accelDeg: 4,
   altLimits: [-20, 110],

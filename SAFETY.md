@@ -110,7 +110,7 @@ The MC reports no stall or fault flag [V-src: none exists in any known command s
 | Reversal | Before reversing direction on an axis (MOVE+ → MOVE−, or a GOTO target behind the current motion): send rate 0, then wait until the observed speed is < 0.05°/s, or 400 ms if it was already slow (≤ rate 6) | Avoids shock loading the gear train. Celestron fixed an MC "bump" from rapid opposite taps. | [V-doc] evo 7.18.2214; [I] |
 | Command rate | ≤ 5 motion commands/s per axis. Collapse repeated identical commands. One AUX request outstanding at a time. Poll position at 2–4 Hz. | Paquette's polling warning; INDI sleeps 50 ms after each write | [V-doc][V-src] |
 | Dedup tracking | Send a new guide rate only when it changes by more than 0.5″/s, at most once per second | INDI dedups with `m_LastTrackRate` | [V-src] |
-| No guide rates during GOTO | Zero the guide rates *before* `GOTO_FAST`. Send no `0x06`/`0x07` again until **both** axes report `SLEW_DONE = ff` | MC 7.13 runaway bug | [V-doc] |
+| No guide rates during GOTO | Zero the guide rates *before* `GOTO_FAST`. Send no `0x06`/`0x07` again until **both** axes report `SLEW_DONE = ff` | Runaway bug in MC firmware before 7.13.6110 | [V-doc] |
 
 ### 2.4 Link loss behaviour (WiFi or TCP drops mid-motion)
 
@@ -404,7 +404,7 @@ MUST = required before using real hardware. SHOULD = strongly recommended.
 
 ### Motion control and protection
 11. **MUST** enforce the allow-list in §4.3 inside the packet encoder/`AuxClient`, keyed on (DST, CMD, payload length) with value checks, plus unit tests that `0x81–0x84` and backlash/max-rate/approach writes are refused for every device.
-12. **MUST** never send guide-rate commands while either axis is in GOTO. Zero them before `GOTO_FAST`. *Rationale: Astro Fi MC 7.13.6110 runaway bug.*
+12. **MUST** never send guide-rate commands while either axis is in GOTO. Zero them before `GOTO_FAST`. *Rationale: runaway bug in Astro Fi MC firmware before 7.13.6110.*
 13. **MUST** warn if the MC firmware is < 7.15.8160 and recommend updating with Celestron CFM. Stargazer never performs updates.
 14. **MUST** implement stall, no-progress, runaway and brown-out detection (§2.2), with immediate stop and a latched fault that needs user acknowledgement.
 15. **MUST** time out every motion: GoTo leg ≤ `1.5×predicted + 10 s` (cap 150 s); manual ≤ 30 s at rate ≥ 7 and ≤ 120 s at rate ≤ 6.

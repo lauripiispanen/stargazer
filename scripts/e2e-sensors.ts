@@ -26,7 +26,7 @@ const SHOTS = path.resolve(process.env.E2E_SENSOR_SHOTS || path.join(OUT, 'senso
 const SERVER = 'http://127.0.0.1:8080';
 const SERVER_TLS = 'https://127.0.0.1:8080';
 const SIM = 'http://127.0.0.1:2001';
-const SIM_RATES = [0, 0.008, 0.017, 0.033, 0.067, 0.133, 0.5, 1, 2, 3];
+const SIM_RATES = [0, 0.002, 0.004, 0.017, 0.033, 0.067, 0.267, 1, 2, 3.5];
 const FAKE = { headingErr: 3, altErr: 0.3 };
 
 type Truth = { encoder: { az: number; alt: number }; sky: { ra: number; dec: number; az: number; alt: number }; hidden: Record<string, number> };
