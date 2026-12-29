@@ -1124,6 +1124,7 @@ export class Mount extends EventEmitter {
     this.gotoSeq++;
     this.gotoActive = false;
     this.leg = null;
+    for (const a of AXES) this.axes[a].lastChange = this.clock.now(); // braking from full speed is not a runaway
     this.slew = 'idle';
     await this.haltAxes(1);
     await this.verifyStopped(this.config.stopVerifyMs);
@@ -1247,7 +1248,7 @@ export class Mount extends EventEmitter {
     const cfg = this.config;
     const level = this.levelEncoderAlt() ?? 0;
     const waypointAlt = level + Math.max(cfg.altLimitsDeg[0] + 5, 10);
-    const plans = candidatePlans(start, dest, { azRange: this.azRange(), waypointAlt });
+    const plans = candidatePlans(start, dest, { azRange: this.azRange(), azMargin: cfg.azWrapTrackMarginDeg, waypointAlt });
     if (!plans.length) throw new Error(`Target would exceed the cable-wrap limit (±${cfg.azWrapSoftDeg}°) either way round; unwind first.`);
     const k: Kinematics = { vmax: cfg.gotoMaxRateDegPerSec, accel: cfg.gotoAccelDegPerSec2 };
     const params = this.alignment.model!;

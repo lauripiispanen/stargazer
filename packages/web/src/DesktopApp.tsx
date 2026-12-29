@@ -12,6 +12,7 @@ import { InfoCard } from './panels/InfoCard.tsx';
 import { SlewPad, StopButton } from './panels/SlewPad.tsx';
 import { Banners, LogDrawer, Modals, Toasts } from './panels/Overlays.tsx';
 import { Icon } from './panels/ui.tsx';
+import { SimpleApp } from './simple/SimpleApp.tsx';
 
 function SidePanel() {
   const panel = useStore((s) => s.panel);
@@ -45,6 +46,10 @@ function SidePanel() {
 }
 
 export default function DesktopApp() {
+  return useStore((s) => s.simple) ? <SimpleApp /> : <FullApp />;
+}
+
+function FullApp() {
   const catalog = useStore((s) => s.catalog);
   const err = useStore((s) => s.catalogError);
   return (

@@ -1,0 +1,20 @@
+{
+  "name": "@stargazer/desktop",
+  "private": true,
+  "productName": "Stargazer",
+  "type": "module",
+  "version": "1.0.0",
+  "description": "Control a Celestron Astro Fi telescope from your computer",
+  "author": "Stargazer",
+  "main": "out/main.cjs",
+  "scripts": {
+    "bundle": "node bundle.mjs",
+    "start": "npm run bundle && electron .",
+    "dist": "npm run bundle && electron-builder --win --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0",
+    "esbuild": "^0.28"
+  }
+}

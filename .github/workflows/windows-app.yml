@@ -1,0 +1,49 @@
+# Builds the Windows installer, installs it on a real Windows machine, and drives the installed app against the
+# simulator. Pushing a tag like v1.0.0 also publishes the installer as a GitHub release.
+name: Windows app
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - uses: actions/cache@v4
+        with: { path: data/raw, key: "catalogs-${{ hashFiles('scripts/fetch-data.mjs') }}" }
+      - run: npm run fetch-data
+      - run: npm run app:dist
+      - name: Install and test
+        shell: pwsh
+        run: |
+          Start-Process packages/desktop/release/Stargazer-Setup.exe -ArgumentList '/S' -Wait
+          $exe = Get-ChildItem "$env:LOCALAPPDATA/Programs" -Recurse -Filter Stargazer.exe | Select-Object -First 1
+          if (-not $exe) { throw 'Stargazer.exe was not installed' }
+          Get-Process Stargazer -ErrorAction SilentlyContinue | Stop-Process -Force
+          $env:APP = $exe.FullName
+          npm run e2e:desktop
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: screenshots, path: e2e-output/desktop, if-no-files-found: ignore }
+      - uses: actions/upload-artifact@v4
+        with: { name: Stargazer-Setup, path: packages/desktop/release/Stargazer-Setup.exe }
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: Stargazer-Setup }
+      - run: gh release create "$GITHUB_REF_NAME" Stargazer-Setup.exe --repo "$GITHUB_REPOSITORY" --title "Stargazer $GITHUB_REF_NAME" --generate-notes
+        env: { GH_TOKEN: "${{ github.token }}" }

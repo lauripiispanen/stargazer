@@ -5,7 +5,7 @@ import type { Dir } from '../lib/slewInput.ts';
 import { slewRateCap } from '../lib/safety.ts';
 import { Icon } from './ui.tsx';
 
-function PadButton({ dir, disabled }: { dir: Dir; disabled: boolean }) {
+export function PadButton({ dir, disabled }: { dir: Dir; disabled: boolean }) {
   const pressed = useRef(false);
   const [, force] = useReducer((x: number) => x + 1, 0);
   useEffect(() => subscribeMotion(force), []);

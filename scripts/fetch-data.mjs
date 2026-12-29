@@ -32,7 +32,6 @@ const STAR_EPOCH = 2026.0;
 const STAR_MAG_LIMIT = 8.0;
 /** NGC/IC objects that are neither Messier nor Caldwell are kept down to this magnitude (V, else B). */
 const NGC_MAG_LIMIT = 10.0;
-const CITY_COUNT = 500;
 /**
  * V magnitudes for notable objects that OpenNGC lists without one
  * (globulars: Harris 2010 catalogue V_t; clusters: SEDS / common catalogue values).
@@ -344,16 +343,11 @@ function buildCities(zipFile) {
     return { name: c[1], ascii: c[2], lat: Number(c[4]), lon: Number(c[5]), code: c[7], country: c[8], pop: Number(c[14]) };
   });
   all.sort((a, b) => b.pop - a.pop);
-  const capitals = all.filter((c) => c.code === 'PPLC');
   const chosen = new Map();
-  const add = (c) => {
+  // every town (15,000+ people): offline, this list is the easy way to set the location. Same name: largest wins.
+  for (const c of all) {
     const key = `${c.name}|${c.country}`;
     if (!chosen.has(key)) chosen.set(key, c);
-  };
-  capitals.forEach(add); // every national capital, so each country has at least one entry
-  for (const c of all) {
-    if (chosen.size >= CITY_COUNT) break;
-    add(c);
   }
   return [...chosen.values()]
     .sort((a, b) => b.pop - a.pop)
@@ -388,7 +382,7 @@ function validate({ stars, names, dso, constellations, milkyway, cities }) {
   check(constellations.length === 88, `constellation count ${constellations.length}`);
   check(constellations.every((c) => c.lines.every((l) => l.every(([ra]) => ra >= 0 && ra < 360))), 'constellation ra in 0..360');
   check(milkyway.length > 5, 'milky way polygons');
-  check(cities.length >= 450 && cities.some((c) => c.name === 'Helsinki' && c.country === 'FI'), `cities ${cities.length}`);
+  check(cities.length >= 20000 && cities.some((c) => c.name === 'Helsinki' && c.country === 'FI'), `cities ${cities.length}`);
   if (fail.length) {
     console.error('VALIDATION FAILED:\n  ' + fail.join('\n  '));
     process.exit(1);
@@ -438,7 +432,7 @@ Raw downloads are cached in \`data/raw/\` (gitignored).
 | \`dso.json\` | ${c.dso} deep-sky objects: all 110 Messier, all 109 Caldwell, NGC/IC with mag ≤ ${NGC_MAG_LIMIT} | [OpenNGC](https://github.com/mattiaverga/OpenNGC) (\`NGC.csv\` + \`addendum.csv\`), Mattia Verga | CC BY-SA 4.0 |
 | \`constellations.json\` | ${c.constellations} constellations: stick-figure lines, names, label positions (Serpens Caput/Cauda merged) | [d3-celestial](https://github.com/ofrohn/d3-celestial) (\`constellations.lines.json\`, \`constellations.json\`), Olaf Frohn; based on IAU constellation charts | BSD 3-Clause |
 | \`milkyway.json\` | ${c.milkyway} Milky Way outline polygons (5 brightness levels flattened), Douglas-Peucker simplified to 0.1° | d3-celestial \`mw.json\`, from the Milky Way Outline Catalog by Jose R. Vieira | BSD 3-Clause (d3-celestial) |
-| \`cities.json\` | ${c.cities} cities: every national capital plus the most populous cities | [GeoNames](https://www.geonames.org/) \`cities15000.zip\` | CC BY 4.0 |
+| \`cities.json\` | ${c.cities} towns and cities with 15,000 or more people | [GeoNames](https://www.geonames.org/) \`cities15000.zip\` | CC BY 4.0 |
 
 ## Processing notes
 - Stars: proper motion applied from J2000.0 to epoch ${STAR_EPOCH} (frame/equinox stay J2000); the Sun is removed; a missing B-V index is set to 0.6.

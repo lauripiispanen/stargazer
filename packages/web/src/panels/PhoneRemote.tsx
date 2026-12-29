@@ -2,6 +2,7 @@
 // phone can reach it. The QR encoder (qrcode, bundled locally) is loaded on demand.
 import { useEffect, useState } from 'react';
 import { useStore } from '../state/store.ts';
+import { isInstalledApp } from '../lib/appMode.ts';
 import { Icon, Section } from './ui.tsx';
 
 function QrCode({ text, night }: { text: string; night: boolean }) {
@@ -44,6 +45,8 @@ export function PhoneRemoteCard() {
   const net = mount?.network;
   const clients = mount?.clients;
   const devices = clients != null && link === 'open' ? <span className="dim small">{clients} device{clients === 1 ? '' : 's'} connected</span> : undefined;
+
+  if (isInstalledApp()) return null; // the installed app only listens on this computer
 
   let body: React.ReactNode;
   if (mock) {

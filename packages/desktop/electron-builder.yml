@@ -1,0 +1,21 @@
+appId: fi.piispanen.stargazer
+productName: Stargazer
+electronVersion: 45.8.2
+directories: { output: release, buildResources: assets }
+files: [package.json, out/*.cjs]
+extraResources:
+  - { from: out/resources/web, to: web }
+  - { from: out/resources/data, to: data }
+electronLanguages: [en-US]
+win:
+  target: nsis
+  icon: assets/icon.png
+# One double-click: installs for the current user (no administrator password), adds a desktop icon and starts.
+nsis:
+  oneClick: true
+  perMachine: false
+  createDesktopShortcut: always
+  runAfterFinish: true
+  artifactName: Stargazer-Setup.${ext}
+# The default NSIS compiler is Intel-only and doesn't run on Apple-silicon Macs.
+toolsets: { nsis: 1.2.1 }

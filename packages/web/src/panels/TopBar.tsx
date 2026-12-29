@@ -8,7 +8,7 @@ import { centerOn } from '../sky/viewControl.ts';
 import { connTone } from './StatusPanel.tsx';
 import { Icon, Pill } from './ui.tsx';
 
-export function SearchBox() {
+export function SearchBox({ placeholder = 'Search M31, Vega, Jupiter, Orion Nebula…  ( / )' }: { placeholder?: string }) {
   const index = useStore((s) => s.searchIndex);
   const [q, setQ] = useState('');
   const [open, setOpen] = useState(false);
@@ -28,7 +28,7 @@ export function SearchBox() {
     <div className="search">
       <Icon name="search" />
       <input
-        ref={ref} value={q} placeholder="Search M31, Vega, Jupiter, Orion Nebula…  ( / )" spellCheck={false}
+        ref={ref} value={q} placeholder={placeholder} spellCheck={false}
         onChange={(e) => { setQ(e.target.value); setOpen(true); setHi(0); }}
         onFocus={() => setOpen(true)} onBlur={() => setTimeout(() => setOpen(false), 150)}
         onKeyDown={(e) => {
@@ -120,6 +120,7 @@ export function TopBar() {
   const toggle = useStore((s) => s.toggleLayer);
   const fov = useStore((s) => s.view.fov);
   const setLayout = useStore((s) => s.setLayout);
+  const setSimple = useStore((s) => s.setSimple);
   const c = link !== 'open' ? 'server offline' : mount?.connection ?? 'disconnected';
   const devices = link === 'open' && (mount?.clients ?? 0) > 1 ? mount!.clients! : 0;
   const tone = link !== 'open' ? 'bad' : connTone(mount?.connection);
@@ -142,6 +143,7 @@ export function TopBar() {
         <button className={`icon-btn ${layers.eqGrid ? 'on' : ''}`} onClick={() => toggle('eqGrid')} title="Equatorial grid">Eq</button>
         <LayersMenu />
         <button className={`icon-btn night-btn ${night ? 'on' : ''}`} onClick={() => setNight(!night)} title="Night mode (red)" aria-pressed={night}><Icon name="eye" /></button>
+        <button className="icon-btn" onClick={() => setSimple(true)} title="Switch to the simple guided view">Simple</button>
         <button className="icon-btn layout-btn" onClick={() => setLayout('remote')} title="Switch to the phone remote layout" aria-label="Phone remote layout"><Icon name="phone" /></button>
       </div>
     </header>

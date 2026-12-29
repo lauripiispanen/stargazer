@@ -26,6 +26,15 @@ describe('pathPlanner', () => {
     expect(poses.every((p) => p.alt === 10 || p.az === 0)).toBe(true); // alt finishes before az starts
   });
 
+  it('goes the other way round when the short way leaves no room to track', () => {
+    const opts = { azRange: [-200, 200] as [number, number], azMargin: 20, waypointAlt: 5 };
+    const azOf = (start: number, dest: number) => candidatePlans({ az: start, alt: 0 }, { az: dest, alt: 30 }, opts).map((p) => p.steps[0]!.az).find((a) => a !== undefined);
+    expect(azOf(80, 198)).toBe(-162);
+    expect(azOf(80, 170)).toBe(170); // enough room: shortest way
+    expect(azOf(-60, 162)).toBe(-198 + 360); // -198 is nearer but cramped
+    expect(candidatePlans({ az: 80, alt: 0 }, { az: 198, alt: 30 }, opts)).toHaveLength(8); // the short way stays as a fallback
+  });
+
   it('orders candidates and respects the wrap range', () => {
     const names = candidatePlans({ az: 150, alt: 10 }, { az: 200, alt: 30 }, { azRange: [-200, 200], waypointAlt: 10 }).map((p) => p.name);
     expect(names[0]).toBe('simultaneous');

@@ -193,7 +193,7 @@ Rules: recommend a regulated 12 V supply or LiFePO4/PowerTank for anything beyon
 3. If the minimum separation is below the keep-out, try alternatives in order and take the first that passes:
    1. alt-first then az (two sequential single-axis legs)
    2. az-first then alt
-   3. the other azimuth direction, if within the wrap budget
+   3. the other azimuth direction, if within the wrap budget (tried first when the short way ends within 20° of the soft wrap and this one doesn't, so tracking has room)
    4. via a waypoint at low altitude (alt = max(min_alt+5°, 10°)), then az, then up
 4. If nothing passes: refuse with an explanation.
 5. Show the planned path on the sky dome, with the Sun keep-out circle.

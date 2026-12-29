@@ -2,6 +2,8 @@
 import { create } from 'zustand';
 import { STOP_FAILED_MESSAGE, type ClientMessage, type GeoLocation, type MountState, type ObservingListEntry, type ServerMessage } from '@stargazer/shared/api.ts';
 import { findListEntry } from '@stargazer/shared/observingList.ts';
+import { detectSimple, writeStoredSimple } from '../lib/appMode.ts';
+import type { GuideChoice } from '../lib/guide.ts';
 import { detectLayout, stripLayoutParams, writeStoredLayout, type Layout } from '../lib/layout.ts';
 import { createMockTransport, createWsTransport, wsUrl, type LinkStatus, type Transport } from './transport.ts';
 import type { Catalog, SkyObject } from '../lib/catalog.ts';
@@ -80,6 +82,10 @@ export interface AppState {
   // layout
   layout: Layout;
   remoteTab: RemoteTab;
+  /** Simple guided UI instead of the full desktop UI (default in the installed app). */
+  simple: boolean;
+  /** Step the user asked for in the simple UI. */
+  guide: GuideChoice;
 
   start(mock: boolean): void;
   send(m: ClientMessage): boolean;
@@ -105,6 +111,7 @@ export interface AppState {
   addToList(t: Target): void;
   setLayout(l: Layout): void;
   setRemoteTab(t: RemoteTab): void;
+  setSimple(on: boolean): void;
 }
 
 const PANEL_TO_REMOTE: Record<PanelTab, RemoteTab> = { status: 'control', tonight: 'tonight', list: 'list', align: 'align', location: 'settings' };
@@ -153,6 +160,8 @@ export const useStore = create<AppState>((set, get) => ({
   observingList: null,
   layout: typeof window === 'undefined' ? 'desktop' : detectLayout(),
   remoteTab: 'control',
+  simple: typeof window === 'undefined' ? false : detectSimple(),
+  guide: 'auto',
 
   start(mock) {
     if (get().transport) return;
@@ -266,6 +275,7 @@ export const useStore = create<AppState>((set, get) => ({
     set({ layout: l });
   },
   setRemoteTab(t) { set({ remoteTab: t }); },
+  setSimple(on) { writeStoredSimple(on); set({ simple: on, guide: 'auto' }); },
   alignCentred(t) {
     const m = get().mount;
     if (!m || get().pendingCapture) return;

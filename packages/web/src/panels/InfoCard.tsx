@@ -4,11 +4,13 @@ import { bodyRaDec, doubleStarNote, objectToTarget, raDecToAltAz, riseTransitSet
 import { objectTitle } from '../lib/catalog.ts';
 import { compassPoint, fmtDeg, fmtDms, fmtMag, fmtRa, fmtSize, fmtTime } from '../lib/format.ts';
 import { sunIsUp } from '../lib/safety.ts';
+import { whereToLook } from '../lib/guide.ts';
 import { centerOn } from '../sky/viewControl.ts';
 import { KV, Icon } from './ui.tsx';
 import { AddToListButton } from './ListPanel.tsx';
 
-export function InfoCard() {
+/** Card for the selected object. `simple`: plain words and one action, for the guided UI. */
+export function InfoCard({ simple = false }: { simple?: boolean }) {
   const o = useStore((s) => s.selected);
   const select = useStore((s) => s.select);
   const requestGoto = useStore((s) => s.requestGoto);
@@ -16,6 +18,9 @@ export function InfoCard() {
   const t = useDisplayTime(2000);
   const block = useGotoBlock(o);
   const sun = useSun();
+  const fault = useStore((s) => !!s.mount?.health?.fault);
+  const wizardStar = useStore((s) => s.wizardStar?.key);
+  const ready = useStore((s) => s.mount?.connection === 'connected' && s.mount.alignment.quality !== 'none');
   if (!o) return null;
   let ra = o.ra, dec = o.dec, mag = o.mag, dist: number | undefined;
   if (o.body) { const p = bodyRaDec(o.body, loc, t); ra = p.ra; dec = p.dec; mag = p.mag; dist = p.distanceAu; }
@@ -27,6 +32,22 @@ export function InfoCard() {
     useStore.setState({ wizardStar: o, panel: 'align' });
   };
   const goto = () => requestGoto(objectToTarget({ ...o, ra, dec }), { daytime: sunIsUp(sun.alt) });
+  if (simple) {
+    if (o.key === wizardStar) return null; // the guide is already showing this star
+    const why = !ready ? 'Finish the steps on the left first.' : fault ? 'Read the red message first.' : block;
+    return (
+      <div className="infocard glass">
+        <div className="info-h">
+          <div><div className="info-type">{o.typeLabel}</div><h2>{objectTitle(o)}</h2></div>
+          <button className="icon-btn" onClick={() => select(null)} aria-label="Close"><Icon name="x" /></button>
+        </div>
+        <p>{aa.alt < 0 ? (rts.neverRises ? 'It never rises here.' : `It is below the horizon${rts.rise ? ` and rises at ${fmtTime(rts.rise)}` : ''}.`) : `It is ${whereToLook(aa)}.`}</p>
+        {o.body === 'Sun' && <div className="note bad">Never point the telescope at the Sun. It can blind you in an instant.</div>}
+        <button className="btn primary wide" disabled={!!why} onClick={goto}><Icon name="target" /> Go there</button>
+        {why && <div className="dim block-reason">{why}</div>}
+      </div>
+    );
+  }
   return (
     <div className="infocard glass">
       <div className="info-h">

@@ -19,7 +19,7 @@ const FILTERS: { id: string; label: string; match: (i: TonightItem) => boolean }
   { id: 'star', label: 'Stars', match: (i) => i.category === 'star' },
 ];
 
-function typeLabel(i: TonightItem): string {
+export function typeLabel(i: TonightItem): string {
   if (i.category === 'moon') return 'Moon';
   if (i.category === 'planet') return 'Planet';
   if (i.category === 'star') return 'Star';
@@ -28,7 +28,7 @@ function typeLabel(i: TonightItem): string {
 }
 
 /** Map a tonight item to a selectable sky object (prefer the catalog entry). */
-function toSkyObject(i: TonightItem, all: SkyObject[]): SkyObject {
+export function toSkyObject(i: TonightItem, all: SkyObject[]): SkyObject {
   const t = i.target;
   const hit = all.find((o) => o.id === i.id || (t.kind === 'body' && o.body === t.body));
   if (hit) return hit;

@@ -41,7 +41,7 @@ export function searchCities(cities: City[], q: string, limit = 8): City[] {
     const s = cn === n ? 3 : cn.startsWith(n) ? 2 : cn.includes(n) ? 1 : 0;
     if (s) scored.push({ c, s });
   }
-  scored.sort((a, b) => b.s - a.s || a.c.name.localeCompare(b.c.name));
+  scored.sort((a, b) => b.s - a.s); // stable: ties keep the file's order, largest town first
   return scored.slice(0, limit).map((x) => x.c);
 }
 

@@ -56,6 +56,8 @@ export interface ServerConfig {
   /** Cable wrap, unwrapped azimuth from cable-neutral (deg). */
   azWrapSoftDeg: number;
   azWrapHardDeg: number;
+  /** GoTos prefer a way round that ends at least this far inside the soft wrap: about an hour of tracking (deg). */
+  azWrapTrackMarginDeg: number;
   /** Max azimuth travel of one GOTO command (deg); longer slews are split into legs. */
   azMaxLegDeg: number;
   /** Targets closer than this to the Sun are refused (unless solarFilterMode and force). */
@@ -141,6 +143,7 @@ export const DEFAULT_CONFIG: ServerConfig = {
   unknownMaxRate: 6,
   azWrapSoftDeg: 200,
   azWrapHardDeg: 240,
+  azWrapTrackMarginDeg: 20,
   azMaxLegDeg: 170,
   sunSafetyDeg: 20,
   sunPathKeepoutDeg: 15,

@@ -7,7 +7,25 @@ laptop loses Internet access while it's on the telescope's WiFi.
 > ⚠️ Work in progress. The protocol is based on research on the NexStar Evolution and hasn't been
 > verified on Astro Fi hardware yet. Read [SAFETY.md](SAFETY.md) before connecting to a real telescope.
 
-## Setup (while online)
+## Windows app (no setup needed)
+
+`Stargazer-Setup.exe` is a normal Windows program: double-click it, and it installs for the current user, adds a
+desktop icon and starts. It contains everything, works offline, and guides the user one step at a time: location,
+connect, point north, two stars, then a list of what is in the sky with **Go** buttons. **Practise without a
+telescope** in the app is a safe place to learn it.
+
+- The installer isn't code-signed, so Windows may warn the first time: **More info › Run anyway**.
+- Closing the window stops the telescope. If the app crashes or is killed, its server process still stops it.
+- **More › Show all controls** switches to the full UI described below, and **Simple** in its top bar switches back.
+  In a browser, `?simple` shows the guided UI.
+- The phone remote isn't in the Windows app yet. It needs the server started from source, as below.
+- Logs and saved settings: `%APPDATA%\Stargazer`.
+
+To build it (macOS, Linux or Windows): `npm run setup && npm run app:dist`; the installer lands in
+`packages/desktop/release/`. `npm run app` runs the app from source. `.github/workflows/windows-app.yml` builds it
+on Windows, installs it and tests the installed app; pushing a `v*` tag publishes it as a GitHub release.
+
+## Setup from source (while online)
 
 ```sh
 npm run setup      # installs dependencies and downloads star/deep-sky catalogs into data/
@@ -95,6 +113,7 @@ npm run dev        # simulator (AUX :2000, HTTP :2001) + server (:8080) + Vite (
 npm test           # unit and integration tests
 npm run typecheck
 npm run e2e        # browser end-to-end test (needs Chrome; stop `npm run dev` first, it uses the same ports)
+npm run e2e:desktop # the desktop app: guided flow against the simulator, crash and shutdown; screenshots in e2e-output/desktop
 npm run e2e:mobile # phone remote + laptop on one server (touch, shared list, per-device dead-man); screenshots in e2e-output/mobile
                    # then e2e:sensors: fake-sensor Home + 3 stars vs manual Home, and HTTPS/WSS; screenshots in e2e-output/sensors
 ```

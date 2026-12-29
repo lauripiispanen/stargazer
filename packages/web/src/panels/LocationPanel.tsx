@@ -4,10 +4,14 @@ import { useStore, useLocation } from '../state/store.ts';
 import { cachedToLocation, fmtLocation, parseCoord, readCachedGeo, searchCities, validLatLon, writeCachedGeo } from '../lib/location.ts';
 import { Section, KV, Icon } from './ui.tsx';
 
+const MAX_ACCURACY_M = 50_000;
+
 export function requestGeolocation(onDone: (l: GeoLocation | null, err?: string) => void) {
   if (!('geolocation' in navigator)) { onDone(null, 'Geolocation is not available in this browser'); return; }
   navigator.geolocation.getCurrentPosition(
     (p) => {
+      // a guess from the internet address can be a whole country off: better to ask for the town
+      if (p.coords.accuracy > MAX_ACCURACY_M) { onDone(null, 'The location found is too inaccurate'); return; }
       const g = { lat: p.coords.latitude, lon: p.coords.longitude, elevation: p.coords.altitude ?? 0, time: Date.now(), label: 'GPS / browser location' };
       writeCachedGeo(g);
       onDone({ lat: g.lat, lon: g.lon, elevation: g.elevation, source: 'gps', label: g.label });

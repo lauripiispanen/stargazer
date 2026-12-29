@@ -6,7 +6,8 @@
     "packages/shared",
     "packages/simulator",
     "packages/server",
-    "packages/web"
+    "packages/web",
+    "packages/desktop"
   ],
   "scripts": {
     "setup": "npm install && npm run fetch-data",
@@ -15,12 +16,15 @@
     "start": "npm run start -w @stargazer/server",
     "start:lan": "npm run start -w @stargazer/server -- --lan",
     "start:lan:https": "npm run start -w @stargazer/server -- --lan --https",
+    "app": "npm run start -w @stargazer/desktop",
+    "app:dist": "npm run dist -w @stargazer/desktop",
     "sim": "npm run start -w @stargazer/simulator --",
     "fetch-data": "node scripts/fetch-data.mjs",
     "test": "vitest run",
-    "typecheck": "tsc -p packages/shared && tsc -p packages/simulator && tsc -p packages/server && tsc -p packages/web && tsc -p scripts",
+    "typecheck": "tsc -p packages/shared && tsc -p packages/simulator && tsc -p packages/server && tsc -p packages/web && tsc -p packages/desktop && tsc -p scripts",
     "e2e": "tsx scripts/e2e.ts",
     "e2e:mobile": "tsx scripts/e2e-mobile.ts && E2E_NO_BUILD=1 tsx scripts/e2e-sensors.ts",
+    "e2e:desktop": "tsx scripts/e2e-desktop.ts",
     "e2e:sensors": "tsx scripts/e2e-sensors.ts"
   },
   "devDependencies": {

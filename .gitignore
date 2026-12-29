@@ -7,3 +7,6 @@ data/raw
 .DS_Store
 # Catalog data is generated locally (npm run fetch-data); third-party licenses, see data/SOURCES.md
 data/*.json
+# Desktop app bundle and installer (npm run app:dist)
+packages/desktop/out
+packages/desktop/release

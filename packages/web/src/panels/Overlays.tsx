@@ -4,6 +4,7 @@ import { useStore } from '../state/store.ts';
 import { useNow, useSun } from '../state/hooks.ts';
 import { autoSlewBlocked, mountHealth, mountLimits, sunIsUp } from '../lib/safety.ts';
 import { fmtDuration, fmtTime } from '../lib/format.ts';
+import { isInstalledApp } from '../lib/appMode.ts';
 import { Icon } from './ui.tsx';
 
 export function Banners() {
@@ -13,6 +14,7 @@ export function Banners() {
   const catalog = useStore((s) => s.catalog);
   const localLoc = useStore((s) => s.localLocation);
   const sun = useSun();
+  const simple = useStore((s) => s.simple && s.layout === 'desktop');
   const now = useNow(1000);
   const banners: { tone: 'bad' | 'warn' | 'info'; text: React.ReactNode; key: string; action?: React.ReactNode }[] = [];
   if (lost) {
@@ -26,7 +28,9 @@ export function Banners() {
   const limits = mountLimits(mount);
   const fault = mountHealth(mount)?.fault;
   if (connected && fault) {
-    banners.push({ key: 'fault', tone: 'bad', text: <><b>Fault: {fault}</b> Motion is blocked. Check the telescope, then press STOP to acknowledge.</> });
+    banners.push({ key: 'fault', tone: 'bad', text: simple
+      ? <><b>Stargazer stopped the telescope because something was not right.</b> Check that nothing blocks the tube and the cable is loose, then press STOP to carry on. <span className="dim">({fault})</span></>
+      : <><b>Fault: {fault}</b> Motion is blocked. Check the telescope, then press STOP to acknowledge.</> });
   }
   if (connected && autoSlewBlocked(sun.alt, mount?.alignment.quality, limits)) {
     banners.push({ key: 'sun', tone: 'warn', text: <><Icon name="sun" /> <b>The Sun is up and the mount is not star-aligned: automatic slews (GoTo) are blocked.</b> Cap the tube and finder before moving it manually.</> });
@@ -35,9 +39,9 @@ export function Banners() {
   }
   if (catalog && catalog.missing.length) {
     const core = catalog.missing.includes('stars') || catalog.missing.includes('dso');
-    banners.push({ key: 'data', tone: core ? 'bad' : 'warn', text: <>{core ? <b>Catalog data not found — run <span className="mono">npm run setup</span> while online.</b> : 'Some catalog files are missing.'} <span className="dim">(missing: {catalog.missing.join(', ')})</span></> });
+    banners.push({ key: 'data', tone: core ? 'bad' : 'warn', text: <>{core ? <b>{isInstalledApp() ? 'The star catalog is missing. Install Stargazer again.' : <>Catalog data not found — run <span className="mono">npm run setup</span> while online.</>}</b> : 'Some catalog files are missing.'} <span className="dim">(missing: {catalog.missing.join(', ')})</span></> });
   }
-  if (!mount?.location && !localLoc) banners.push({ key: 'loc', tone: 'info', text: <>No location set: showing the sky for a default location. </>, action: <button className="btn small" onClick={() => useStore.getState().setPanel('location')}>Set location</button> });
+  if (!simple && !mount?.location && !localLoc) banners.push({ key: 'loc', tone: 'info', text: <>No location set: showing the sky for a default location. </>, action: <button className="btn small" onClick={() => useStore.getState().setPanel('location')}>Set location</button> });
   if (!banners.length) return null;
   return (
     <div className="banners">

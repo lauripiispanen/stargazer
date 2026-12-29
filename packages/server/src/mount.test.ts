@@ -316,6 +316,20 @@ describe('Motion protection', () => {
     await done;
   }, 15_000);
 
+  it('does not mistake braking for a runaway when a manual move interrupts a GoTo', async () => {
+    const { mount } = await setup();
+    await mount.setLocation(TEST_LOCATION);
+    await mount.alignHome();
+    const alerts: string[] = [];
+    mount.on('alert', (m: string) => alerts.push(m));
+    const done = mount.goto({ kind: 'altaz', az: 120, alt: 40, name: 'test' }).catch((e: Error) => e);
+    await sleep(4000); // both axes at full speed, past the grace period
+    await hold(mount, 'alt', 1, 5, 2500);
+    await done;
+    expect(alerts).toEqual([]);
+    expect(mount.getState().health?.fault).toBeUndefined();
+  }, 15_000);
+
   it('escalates a stop that does not take and tells the user to cut power', async () => {
     const { mount } = await setup();
     const errors: string[] = [];

@@ -8,6 +8,7 @@ import { fmtLocation } from '../lib/location.ts';
 import { centerOnAltAz } from '../sky/viewControl.ts';
 import { Section, Icon, Pill, KV } from './ui.tsx';
 import { HomeSummary } from './HomeSummary.tsx';
+import { isInstalledApp } from '../lib/appMode.ts';
 import { expectedFirstStarErrorDeg } from '@stargazer/shared/sensors.ts';
 
 const QUALITY_TEXT = '1 star: rough (GoTos land within a degree or two) · 2 stars: good (tilt solved) · 3+ stars: best (collimation too, with residuals)';
@@ -88,10 +89,10 @@ export function AlignPanel() {
               <li>Press <b>Home</b>. GoTos are then rough (a few degrees off) until you add stars.</li>
             </ol>
           </div>
-          <div className="note dim small">
+          {!isInstalledApp() && <div className="note dim small">
             <b>Or let a phone do it:</b> open the phone remote over HTTPS (<span className="mono">npm run start:lan:https</span>, see Status › Phone remote), lay the
             phone on the tube and use <b>Align › Sensors</b>. Its compass and gravity sensor measure where the tube points, so it needn't be level or north.
-          </div>
+          </div>}
           {quality !== 'none' && <HomeSummary home={al?.home} />}
           {mount?.encoder && <KV k="Encoders now" mono v={`az ${mount.encoder.az.toFixed(2)}°  alt ${mount.encoder.alt.toFixed(2)}°`} />}
           <button className="btn" onClick={() => centerOnAltAz(0, 15, 60)}><Icon name="compass" /> Show north on the map</button>

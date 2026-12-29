@@ -87,6 +87,8 @@ export function simulate(start: Pose, steps: Step[], k: Kinematics, dt = 0.1): {
 export interface PlanOptions {
   /** Allowed unwrapped azimuth range (soft cable wrap). */
   azRange: [number, number];
+  /** Prefer the other way round over ending closer than this to the wrap limit: tracking needs room to go on. */
+  azMargin?: number;
   /** Altitude used for the low-waypoint detour. */
   waypointAlt: number;
 }
@@ -98,16 +100,19 @@ export interface PlanOptions {
  */
 export function candidatePlans(start: Pose, dest: Pose, opts: PlanOptions): Plan[] {
   const d = ((((dest.az - start.az) % 360) + 540) % 360) - 180; // shortest
-  const ways = [start.az + d, start.az + d - Math.sign(d || 1) * 360].filter((a) => a >= opts.azRange[0] && a <= opts.azRange[1]);
+  const shortest = start.az + d;
+  const ways = [shortest, start.az + d - Math.sign(d || 1) * 360].filter((a) => a >= opts.azRange[0] && a <= opts.azRange[1]);
+  const cramped = (a: number) => Math.min(a - opts.azRange[0], opts.azRange[1] - a) < (opts.azMargin ?? 0);
+  if (ways.length === 2 && cramped(ways[0]!) && !cramped(ways[1]!)) ways.reverse();
   const plans: Plan[] = [];
-  ways.forEach((az, i) => {
-    const tag = i === 0 ? '' : ' (other way)';
+  ways.forEach((az) => {
+    const tag = az === shortest ? '' : ' (other way)';
     plans.push({ name: `simultaneous${tag}`, steps: [{ az, alt: dest.alt }] });
     plans.push({ name: `alt-first${tag}`, steps: [{ alt: dest.alt }, { az }] });
     plans.push({ name: `az-first${tag}`, steps: [{ az }, { alt: dest.alt }] });
   });
-  ways.forEach((az, i) => {
-    plans.push({ name: `low waypoint${i ? ' (other way)' : ''}`, steps: [{ alt: opts.waypointAlt }, { az }, { alt: dest.alt }] });
+  ways.forEach((az) => {
+    plans.push({ name: `low waypoint${az === shortest ? '' : ' (other way)'}`, steps: [{ alt: opts.waypointAlt }, { az }, { alt: dest.alt }] });
   });
   return plans;
 }
