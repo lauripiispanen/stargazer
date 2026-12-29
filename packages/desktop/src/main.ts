@@ -33,6 +33,10 @@ function startServer(): Promise<number> {
   server = fork(path.join(__dirname, 'server.cjs'), [resources, app.getPath('userData')], {
     env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' },
     stdio: ['ignore', log, log, 'ipc'],
+    // Windows kills ordinary child processes together with their parent. This one must outlive a crash long enough
+    // to stop the telescope; it exits by itself when the IPC channel closes.
+    detached: true,
+    windowsHide: true,
   });
   return new Promise((resolve, reject) => {
     server!.on('message', (m: FromServer) => {
